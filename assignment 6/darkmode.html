@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Theme Switcher</title>
+
+<style>
+
+body{
+    font-family: Arial, Helvetica, sans-serif;
+    background-color:#eef1f5;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    margin:0;
+    transition:0.4s;
+}
+
+body.dark{
+    background:#121212;
+    color:white;
+}
+
+.container{
+    background:white;
+    padding:40px;
+    border-radius:12px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.1);
+    text-align:center;
+}
+
+body.dark .container{
+    background:#1f1f1f;
+}
+
+h1{
+    margin-bottom:10px;
+}
+
+.info{
+    font-size:14px;
+    color:gray;
+}
+
+.toggle{
+    margin-top:20px;
+}
+
+.switch{
+    position:relative;
+    display:inline-block;
+    width:60px;
+    height:30px;
+}
+
+.switch input{
+    display:none;
+}
+
+.slider{
+    position:absolute;
+    cursor:pointer;
+    background:#ccc;
+    border-radius:30px;
+    top:0;
+    left:0;
+    right:0;
+    bottom:0;
+    transition:0.4s;
+}
+
+.slider:before{
+    position:absolute;
+    content:"";
+    height:24px;
+    width:24px;
+    left:3px;
+    bottom:3px;
+    background:white;
+    border-radius:50%;
+    transition:0.4s;
+}
+
+input:checked + .slider{
+    background:#4caf50;
+}
+
+input:checked + .slider:before{
+    transform:translateX(30px);
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1 id="modeTitle">Light Mode ☀️</h1>
+
+<p>Theme preference will remain saved after refresh.</p>
+
+<p class="info">
+Saved value: <b id="storageValue">none</b>
+</p>
+
+<div class="toggle">
+<label class="switch">
+<input type="checkbox" id="themeToggle" onchange="changeTheme()">
+<span class="slider"></span>
+</label>
+</div>
+
+</div>
+
+<script>
+
+const savedTheme = localStorage.getItem("theme");
+
+if(savedTheme === "dark"){
+    enableDark();
+    document.getElementById("themeToggle").checked = true;
+}
+
+updateValue();
+
+function changeTheme(){
+
+    if(document.body.classList.contains("dark")){
+        enableLight();
+        localStorage.setItem("theme","light");
+    }else{
+        enableDark();
+        localStorage.setItem("theme","dark");
+    }
+
+    updateValue();
+}
+
+function enableDark(){
+    document.body.classList.add("dark");
+    document.getElementById("modeTitle").innerText = "Dark Mode 🌙";
+}
+
+function enableLight(){
+    document.body.classList.remove("dark");
+    document.getElementById("modeTitle").innerText = "Light Mode ☀️";
+}
+
+function updateValue(){
+    document.getElementById("storageValue").innerText = localStorage.getItem("theme");
+}
+
+</script>
+
+</body>
+</html>
