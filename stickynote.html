@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Notes Board</title>
+</head>
+
+<body style="
+font-family: 'Segoe UI', sans-serif;
+margin:0;
+background: linear-gradient(120deg,#89f7fe,#66a6ff);
+min-height:100vh;
+display:flex;
+">
+
+<!-- COLOR SIDEBAR -->
+<div style="
+width:80px;
+background:rgba(255,255,255,0.2);
+backdrop-filter:blur(10px);
+display:flex;
+flex-direction:column;
+align-items:center;
+padding-top:20px;
+gap:15px;
+">
+
+<div onclick="selectColor('yellow')" style="width:28px;height:28px;border-radius:50%;background:#fde047;cursor:pointer;"></div>
+<div onclick="selectColor('green')" style="width:28px;height:28px;border-radius:50%;background:#86efac;cursor:pointer;"></div>
+<div onclick="selectColor('blue')" style="width:28px;height:28px;border-radius:50%;background:#7dd3fc;cursor:pointer;"></div>
+<div onclick="selectColor('pink')" style="width:28px;height:28px;border-radius:50%;background:#f9a8d4;cursor:pointer;"></div>
+<div onclick="selectColor('purple')" style="width:28px;height:28px;border-radius:50%;background:#c4b5fd;cursor:pointer;"></div>
+
+</div>
+
+
+<!-- MAIN AREA -->
+<div style="flex:1;padding:30px;">
+
+<h1 style="margin-top:0;color:white;">📌 My Sticky Board</h1>
+
+<input
+id="noteInput"
+placeholder="Write something..."
+style="
+padding:12px 16px;
+width:280px;
+border:none;
+border-radius:8px;
+outline:none;
+margin-bottom:20px;
+"
+/>
+
+<div id="board" style="
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+gap:20px;
+"></div>
+
+</div>
+
+
+<!-- FLOAT BUTTON -->
+<button onclick="addNote()" style="
+position:fixed;
+bottom:30px;
+right:30px;
+width:60px;
+height:60px;
+border-radius:50%;
+border:none;
+font-size:26px;
+background:#ffcc00;
+cursor:pointer;
+box-shadow:0 6px 20px rgba(0,0,0,0.3);
+">+</button>
+
+
+<script>
+
+const colorMap={
+yellow:"#fde047",
+green:"#86efac",
+blue:"#7dd3fc",
+pink:"#f9a8d4",
+purple:"#c4b5fd"
+}
+
+let selectedColor="yellow"
+
+let notes=JSON.parse(localStorage.getItem("notes"))||[]
+
+renderNotes()
+
+
+function selectColor(c){
+selectedColor=c
+}
+
+
+function addNote(){
+
+const input=document.getElementById("noteInput")
+const text=input.value.trim()
+
+if(!text) return
+
+notes.push({
+id:Date.now(),
+text:text,
+color:selectedColor
+})
+
+localStorage.setItem("notes",JSON.stringify(notes))
+
+input.value=""
+
+renderNotes()
+
+}
+
+
+
+function deleteNote(id){
+
+notes=notes.filter(n=>n.id!==id)
+
+localStorage.setItem("notes",JSON.stringify(notes))
+
+renderNotes()
+
+}
+
+
+
+function editNote(id){
+
+const note=notes.find(n=>n.id===id)
+
+const newText=prompt("Edit your note:",note.text)
+
+if(!newText) return
+
+note.text=newText
+
+localStorage.setItem("notes",JSON.stringify(notes))
+
+renderNotes()
+
+}
+
+
+
+function renderNotes(){
+
+const board=document.getElementById("board")
+
+board.innerHTML=""
+
+notes.forEach(note=>{
+
+const card=document.createElement("div")
+
+card.style=`
+background:${colorMap[note.color]};
+padding:18px;
+border-radius:14px;
+min-height:120px;
+box-shadow:0 6px 20px rgba(0,0,0,0.2);
+position:relative;
+`
+
+card.innerHTML=`
+<div style="font-size:1.1rem;">${note.text}</div>
+
+<div style="
+position:absolute;
+bottom:10px;
+right:10px;
+display:flex;
+gap:6px;
+">
+
+<button onclick="editNote(${note.id})"
+style="border:none;background:#2563eb;color:white;border-radius:6px;padding:4px 8px;cursor:pointer;">Edit</button>
+
+<button onclick="deleteNote(${note.id})"
+style="border:none;background:#dc2626;color:white;border-radius:6px;padding:4px 8px;cursor:pointer;">Delete</button>
+
+</div>
+`
+
+board.appendChild(card)
+
+})
+
+}
+
+</script>
+
+</body>
+</html>
