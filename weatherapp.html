@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Live Weather Panel</title>
+
+<style>
+
+body{
+font-family: Verdana, sans-serif;
+background:linear-gradient(135deg,#dbeafe,#fef9c3);
+margin:0;
+text-align:center;
+}
+
+header{
+margin-top:25px;
+font-size:28px;
+font-weight:bold;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,220px);
+justify-content:center;
+gap:25px;
+margin-top:40px;
+}
+
+.weatherBox{
+background:#ffffff;
+padding:25px;
+border-radius:12px;
+box-shadow:0 6px 12px rgba(0,0,0,0.15);
+transition:transform 0.2s;
+}
+
+.weatherBox:hover{
+transform:scale(1.05);
+}
+
+.temperature{
+font-size:30px;
+font-weight:600;
+color:#1e3a8a;
+}
+
+.icon{
+font-size:45px;
+margin:10px 0;
+}
+
+#status{
+margin-top:20px;
+font-size:18px;
+}
+
+#errorMsg{
+color:#b91c1c;
+margin-top:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>Live Weather Panel</header>
+
+<div id="status">Fetching weather data...</div>
+<div id="errorMsg"></div>
+
+<div class="grid" id="cards"></div>
+
+<script>
+
+const cityList = ["Delhi","Mumbai","Bangalore"];
+
+function weatherIcon(code){
+
+switch(true){
+case (code === 0): return "☀️";
+case (code <= 3): return "🌤️";
+case (code <= 48): return "🌫️";
+case (code <= 67): return "🌦️";
+case (code <= 77): return "❄️";
+case (code <= 82): return "🌧️";
+case (code <= 95): return "⛈️";
+default: return "🌥️";
+}
+
+}
+
+async function getWeather(city){
+
+// Get coordinates
+const geo = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${city}`);
+const geoJson = await geo.json();
+
+if(!geoJson.results){
+throw new Error("Location missing");
+}
+
+const latitude = geoJson.results[0].latitude;
+const longitude = geoJson.results[0].longitude;
+
+// Get weather
+const weather = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true`);
+const weatherJson = await weather.json();
+
+return {
+name: city,
+temperature: weatherJson.current_weather.temperature,
+code: weatherJson.current_weather.weathercode
+};
+
+}
+
+async function displayWeather(){
+
+try{
+
+const promises = cityList.map(c => getWeather(c));
+
+const weatherResults = await Promise.all(promises);
+
+document.getElementById("status").style.display="none";
+
+const cards = document.getElementById("cards");
+
+weatherResults.forEach(info=>{
+
+const box = document.createElement("div");
+box.className="weatherBox";
+
+box.innerHTML = `
+<h3>${info.name}</h3>
+<div class="icon">${weatherIcon(info.code)}</div>
+<div class="temperature">${info.temperature} °C</div>
+`;
+
+cards.appendChild(box);
+
+});
+
+}
+catch(e){
+
+document.getElementById("status").style.display="none";
+document.getElementById("errorMsg").innerText="Unable to retrieve weather information";
+
+}
+
+}
+
+displayWeather();
+
+</script>
+
+</body>
+</html>
